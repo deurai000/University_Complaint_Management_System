@@ -35,21 +35,22 @@ require __DIR__ . '/includes/header.php';
 
     <div class="actions">
 
-        <a class="button"
-           href="<?= BASE_URL ?>/login.php">
+    <a class="button"
+       href="<?= BASE_URL ?>/login.php">
+        Student Login
+    </a>
 
-            Login
+    <a class="button secondary"
+       href="<?= BASE_URL ?>/auth/admin_login.php">
+        Administrator Login
+    </a>
 
-        </a>
+    <a class="button secondary"
+       href="<?= BASE_URL ?>/register.php">
+        Student Registration
+    </a>
 
-        <a class="button secondary"
-           href="<?= BASE_URL ?>/register.php">
-
-            Student Registration
-
-        </a>
-
-    </div>
+</div>
 
     <p class="muted">
         Students must log in before submitting complaints.
