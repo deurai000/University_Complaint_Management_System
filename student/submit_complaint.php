@@ -166,7 +166,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     'Your complaint has been submitted successfully.'
                 );
 
-                redirect('my_complaints.php');
+                redirect('student/my_complaint.php');
 
             } catch (Throwable $e) {
 

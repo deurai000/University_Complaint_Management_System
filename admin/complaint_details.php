@@ -1,20 +1,17 @@
+
 <?php
 
 require_once __DIR__ . '/../includes/admin_auth.php';
 
-$id = filter_input(
-    INPUT_GET,
-    'id',
-    FILTER_VALIDATE_INT
-);
+// Get complaint ID
+$id = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);
 
 if (!$id) {
-
     http_response_code(404);
     exit('Invalid complaint ID.');
-
 }
 
+// Fetch complaint and student information
 $stmt = $pdo->prepare(
     "SELECT
         c.*,
@@ -27,17 +24,14 @@ $stmt = $pdo->prepare(
 );
 
 $stmt->execute([$id]);
-
 $complaint = $stmt->fetch();
 
 if (!$complaint) {
-
     http_response_code(404);
     exit('Complaint not found.');
-
 }
 
-// Status history
+// Fetch complaint status history
 $history = $pdo->prepare(
     "SELECT
         h.*,
@@ -49,23 +43,20 @@ $history = $pdo->prepare(
 );
 
 $history->execute([$id]);
-
 $records = $history->fetchAll();
 
 $pageTitle = 'Review Complaint';
 
 require __DIR__ . '/../includes/header.php';
-
 require __DIR__ . '/../includes/navbar.php';
 
 ?>
 
-<h1>
-    Review Complaint #<?= (int)$complaint['id'] ?>
-</h1>
+<h1>Review Complaint #<?= (int)$complaint['id'] ?></h1>
 
 <div class="form-card">
 
+    <!-- Student Information -->
     <h2>Student Information</h2>
 
     <p>
@@ -85,6 +76,7 @@ require __DIR__ . '/../includes/navbar.php';
 
     <hr>
 
+    <!-- Complaint Information -->
     <h2>Complaint Information</h2>
 
     <p>
@@ -115,20 +107,71 @@ require __DIR__ . '/../includes/navbar.php';
         <?= e($complaint['created_at']) ?>
     </p>
 
-    <?php if ($complaint['attachment']): ?>
+    <hr>
 
-        <p>
-            <strong>Attachment:</strong>
-            <?= e($complaint['attachment']) ?>
-        </p>
+    <!-- Student Attachment -->
+    <h2>Student Attachment</h2>
+
+    <?php if (!empty($complaint['attachment'])): ?>
+
+        <?php
+        $file = basename($complaint['attachment']);
+
+        $fileUrl = BASE_URL . '/uploads/complaints/' . rawurlencode($file);
+
+        $extension = strtolower(pathinfo($file, PATHINFO_EXTENSION));
+        ?>
+
+        <?php if (in_array($extension, ['jpg', 'jpeg', 'png'], true)): ?>
+
+            <div style="margin: 15px 0;">
+
+                <img
+                    src="<?= e($fileUrl) ?>"
+                    alt="Student uploaded attachment"
+                    style="
+                        max-width: 100%;
+                        max-height: 500px;
+                        object-fit: contain;
+                        border: 1px solid #ddd;
+                        border-radius: 8px;
+                    "
+                >
+
+            </div>
+
+            <p>
+                <a href="<?= e($fileUrl) ?>" target="_blank" rel="noopener">
+                    Open Full Image
+                </a>
+            </p>
+
+        <?php elseif ($extension === 'pdf'): ?>
+
+            <p>
+                <a href="<?= e($fileUrl) ?>" target="_blank" rel="noopener">
+                    Open PDF Attachment
+                </a>
+            </p>
+
+        <?php else: ?>
+
+            <p>Unsupported attachment format.</p>
+
+        <?php endif; ?>
+
+    <?php else: ?>
+
+        <p>No attachment submitted by the student.</p>
 
     <?php endif; ?>
 
     <hr>
 
+    <!-- Update Complaint -->
     <h2>Update Complaint</h2>
 
-    <form method="POST" action="update_status.php">
+    <form method="POST" action="<?= BASE_URL ?>/admin/update_status.php">
 
         <input
             type="hidden"
@@ -147,8 +190,7 @@ require __DIR__ . '/../includes/navbar.php';
         <select name="status" required>
 
             <?php foreach (
-                ['Pending', 'In Progress', 'Resolved', 'Rejected']
-                as $s
+                ['Pending', 'In Progress', 'Resolved', 'Rejected'] as $s
             ): ?>
 
                 <option
@@ -164,10 +206,7 @@ require __DIR__ . '/../includes/navbar.php';
 
         <label>Administrator Response</label>
 
-        <textarea
-            name="response"
-            rows="5"
-        ><?= e($complaint['admin_response']) ?></textarea>
+        <textarea name="response" rows="5"><?= e($complaint['admin_response']) ?></textarea>
 
         <button type="submit" class="button">
             Save Changes
@@ -177,34 +216,43 @@ require __DIR__ . '/../includes/navbar.php';
 
 </div>
 
+<!-- Complaint Status History -->
 <h2>Complaint Status History</h2>
 
 <ul class="history">
 
-    <?php foreach ($records as $record): ?>
+    <?php if (!empty($records)): ?>
 
-        <li>
+        <?php foreach ($records as $record): ?>
 
-            <strong>
-                <?= e($record['new_status']) ?>
-            </strong>
+            <li>
 
-            — <?= e($record['created_at']) ?>
+                <strong>
+                    <?= e($record['new_status']) ?>
+                </strong>
 
-            <p>
-                Updated by:
-                <?= e($record['actor'] ?? 'System') ?>
-            </p>
+                — <?= e($record['created_at']) ?>
 
-            <?php if ($record['note']): ?>
+                <p>
+                    Updated by:
+                    <?= e($record['actor'] ?? 'System') ?>
+                </p>
 
-                <p><?= e($record['note']) ?></p>
+                <?php if (!empty($record['note'])): ?>
 
-            <?php endif; ?>
+                    <p><?= e($record['note']) ?></p>
 
-        </li>
+                <?php endif; ?>
 
-    <?php endforeach; ?>
+            </li>
+
+        <?php endforeach; ?>
+
+    <?php else: ?>
+
+        <li>No status history available.</li>
+
+    <?php endif; ?>
 
 </ul>
 

@@ -103,6 +103,13 @@ require __DIR__ . '/includes/header.php';
 
     </form>
 
+    <!-- NEW: Forgot Password Link -->
+    <p>
+        <a href="<?= BASE_URL ?>/forgot_password.php">
+            Forgot Password?
+        </a>
+    </p>
+
     <p>
         Don't have an account?
 
