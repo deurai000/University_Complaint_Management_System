@@ -1,21 +1,14 @@
-
 </main>
 
 <footer class="footer">
 
-    <div class="container">
+    <p>
+        University Complaint Management System
+    </p>
 
-        <p>
-            &copy; <?= date("Y") ?>
-            University Complaint Management System.
-            All rights reserved.
-        </p>
-
-        <p>
-            Your voice matters. We are here to help.
-        </p>
-
-    </div>
+    <p>
+        &copy; <?= date('Y') ?> UCMS
+    </p>
 
 </footer>
 

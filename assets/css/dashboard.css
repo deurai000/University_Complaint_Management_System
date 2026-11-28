@@ -1,0 +1,18 @@
+
+/* Dashboard-specific styles */
+
+.stats {
+    margin-top: 25px;
+}
+
+.stat {
+    transition: transform 0.2s ease;
+}
+
+.stat:hover {
+    transform: translateY(-3px);
+}
+
+.stat strong {
+    font-weight: 700;
+}

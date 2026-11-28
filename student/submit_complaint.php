@@ -1,0 +1,283 @@
+<?php
+
+require_once __DIR__ . '/../includes/student_auth.php';
+
+$error = '';
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+
+    verify_csrf();
+
+    $title = trim($_POST['title'] ?? '');
+
+    $category = trim($_POST['category'] ?? '');
+
+    $description = trim($_POST['description'] ?? '');
+
+    $allowedCategories = [
+        'Academic',
+        'Facilities',
+        'Administration',
+        'IT Services',
+        'Accommodation',
+        'Other'
+    ];
+
+    if (
+        $title === '' ||
+        strlen($title) > 180 ||
+        !in_array($category, $allowedCategories, true) ||
+        strlen($description) < 10
+    ) {
+
+        $error = 'Please complete all fields correctly.';
+
+    } else {
+
+        $attachment = null;
+
+        // Process optional attachment
+        if (!empty($_FILES['attachment']['name'])) {
+
+            $file = $_FILES['attachment'];
+
+            $allowedTypes = [
+                'pdf' => 'application/pdf',
+                'png' => 'image/png',
+                'jpg' => 'image/jpeg',
+                'jpeg' => 'image/jpeg'
+            ];
+
+            $extension = strtolower(
+                pathinfo(
+                    $file['name'],
+                    PATHINFO_EXTENSION
+                )
+            );
+
+            $mime = '';
+
+            if (
+                $file['error'] === UPLOAD_ERR_OK &&
+                is_uploaded_file($file['tmp_name'])
+            ) {
+
+                $mime = mime_content_type(
+                    $file['tmp_name']
+                );
+
+            }
+
+            if (
+                $file['error'] !== UPLOAD_ERR_OK ||
+                $file['size'] > MAX_UPLOAD_BYTES ||
+                !isset($allowedTypes[$extension]) ||
+                $allowedTypes[$extension] !== $mime
+            ) {
+
+                $error =
+                    'Invalid attachment. Use PDF, PNG or JPG up to 5 MB.';
+
+            } else {
+
+                if (!is_dir(UPLOAD_DIR)) {
+
+                    mkdir(UPLOAD_DIR, 0750, true);
+
+                }
+
+                $attachment =
+                    bin2hex(random_bytes(16)) .
+                    '.' . $extension;
+
+                if (
+                    !move_uploaded_file(
+                        $file['tmp_name'],
+                        UPLOAD_DIR . $attachment
+                    )
+                ) {
+
+                    $error = 'Could not upload attachment.';
+
+                    $attachment = null;
+
+                }
+
+            }
+
+        }
+
+        // Save complaint
+        if ($error === '') {
+
+            try {
+
+                $pdo->beginTransaction();
+
+                $studentId =
+                    (int) current_user()['id'];
+
+                $stmt = $pdo->prepare(
+                    "INSERT INTO complaints
+                    (
+                        student_id,
+                        title,
+                        category,
+                        description,
+                        attachment
+                    )
+                    VALUES (?, ?, ?, ?, ?)"
+                );
+
+                $stmt->execute([
+                    $studentId,
+                    $title,
+                    $category,
+                    $description,
+                    $attachment
+                ]);
+
+                $complaintId =
+                    (int) $pdo->lastInsertId();
+
+                // Record initial status
+                $history = $pdo->prepare(
+                    "INSERT INTO complaint_status_history
+                    (
+                        complaint_id,
+                        changed_by,
+                        old_status,
+                        new_status,
+                        note
+                    )
+                    VALUES (?, ?, NULL, 'Pending', ?)"
+                );
+
+                $history->execute([
+                    $complaintId,
+                    $studentId,
+                    'Complaint submitted'
+                ]);
+
+                $pdo->commit();
+
+                flash(
+                    'success',
+                    'Your complaint has been submitted successfully.'
+                );
+
+                redirect('my_complaints.php');
+
+            } catch (Throwable $e) {
+
+                if ($pdo->inTransaction()) {
+                    $pdo->rollBack();
+                }
+
+                $error =
+                    'Something went wrong while submitting your complaint.';
+
+            }
+
+        }
+
+    }
+
+}
+
+$pageTitle = 'Submit Complaint';
+
+require __DIR__ . '/../includes/header.php';
+
+require __DIR__ . '/../includes/navbar.php';
+
+?>
+
+<div class="form-card">
+
+    <h1>Submit a Complaint</h1>
+
+    <p class="muted">
+        Your complaint will be associated with your
+        registered student account.
+    </p>
+
+    <?php if ($error): ?>
+
+        <div class="alert error">
+            <?= e($error) ?>
+        </div>
+
+    <?php endif; ?>
+
+    <form method="POST"
+          enctype="multipart/form-data">
+
+        <input type="hidden"
+               name="csrf_token"
+               value="<?= e(csrf_token()) ?>">
+
+        <label>Complaint Title</label>
+
+        <input
+            type="text"
+            name="title"
+            maxlength="180"
+            required
+        >
+
+        <label>Complaint Category</label>
+
+        <select name="category" required>
+
+            <option value="">Select Category</option>
+
+            <option value="Academic">Academic</option>
+
+            <option value="Facilities">Facilities</option>
+
+            <option value="Administration">Administration</option>
+
+            <option value="IT Services">IT Services</option>
+
+            <option value="Accommodation">Accommodation</option>
+
+            <option value="Other">Other</option>
+
+        </select>
+
+        <label>Complaint Description</label>
+
+        <textarea
+            name="description"
+            rows="7"
+            minlength="10"
+            required
+        ></textarea>
+
+        <label>Supporting Document (Optional)</label>
+
+        <input
+            type="file"
+            name="attachment"
+            accept=".pdf,.png,.jpg,.jpeg"
+        >
+
+        <p class="muted">
+            Maximum size: 5 MB.
+            Accepted formats: PDF, PNG, JPG.
+        </p>
+
+        <button type="submit" class="button">
+            Submit Complaint
+        </button>
+
+    </form>
+
+</div>
+
+<?php
+
+require __DIR__ . '/../includes/footer.php';
+
+?>
