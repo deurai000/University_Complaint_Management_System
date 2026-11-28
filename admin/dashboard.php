@@ -60,7 +60,7 @@ require __DIR__ . '/../includes/navbar.php';
 
 <div class="actions">
 
-    <a href="view_complaints.php" class="button">
+    <a href="view_complaint.php" class="button">
         Manage Complaints
     </a>
 

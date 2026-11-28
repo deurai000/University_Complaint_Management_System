@@ -6,7 +6,7 @@
         Dashboard
     </a>
 
-    <a href="<?= BASE_URL ?>/admin/view_complaints.php">
+    <a href="<?= BASE_URL ?>/admin/view_complaint.php">
         Complaints
     </a>
 
@@ -28,7 +28,7 @@
         Submit Complaint
     </a>
 
-    <a href="<?= BASE_URL ?>/student/my_complaints.php">
+    <a href="<?= BASE_URL ?>/student/my_complaint.php">
         My Complaints
     </a>
 

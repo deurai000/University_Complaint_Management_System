@@ -4,7 +4,7 @@ require_once __DIR__ . '/../includes/admin_auth.php';
 
 // Only allow POST requests
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-    redirect('admin/view_complaints.php');
+    redirect('admin/view_complaint.php');
 }
 
 verify_csrf();
@@ -28,7 +28,7 @@ if (
     strlen($response) > 10000
 ) {
     flash('error', 'Invalid complaint information.');
-    redirect('admin/view_complaints.php');
+    redirect('admin/view_complaint.php');
 }
 
 // Check whether complaint exists
@@ -41,7 +41,7 @@ $oldStatus = $stmt->fetchColumn();
 
 if ($oldStatus === false) {
     flash('error', 'Complaint not found.');
-    redirect('admin/view_complaints.php');
+    redirect('admin/view_complaint.php');
 }
 
 try {

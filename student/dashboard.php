@@ -1,3 +1,4 @@
+
 <?php
 
 require_once __DIR__ . '/../includes/student_auth.php';
@@ -21,7 +22,6 @@ $stats = $stmt->fetch();
 $pageTitle = 'Student Dashboard';
 
 require __DIR__ . '/../includes/header.php';
-
 require __DIR__ . '/../includes/navbar.php';
 
 ?>
@@ -59,11 +59,12 @@ require __DIR__ . '/../includes/navbar.php';
 
 <div class="actions">
 
-    <a href="submit_complaint.php" class="button">
+    <a href="<?= BASE_URL ?>/student/submit_complaint.php"
+       class="button">
         Submit New Complaint
     </a>
 
-    <a href="my_complaints.php"
+    <a href="<?= BASE_URL ?>/student/my_complaint.php"
        class="button secondary">
         View My Complaints
     </a>

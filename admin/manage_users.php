@@ -1,8 +1,9 @@
+
 <?php
 
 require_once __DIR__ . '/../includes/admin_auth.php';
 
-// Process account activation/deactivation
+// Process student activation/deactivation
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     verify_csrf();
@@ -14,49 +15,66 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     );
 
     if (!$userId) {
-
         flash('error', 'Invalid student account.');
-
-        redirect('manage_users.php');
-
+        redirect('admin/manage_users.php');
     }
 
-    $stmt = $pdo->prepare(
-        "UPDATE users
-         SET is_active = IF(is_active = 1, 0, 1)
-         WHERE id = ?
-         AND role = 'student'"
-    );
+    try {
 
-    $stmt->execute([$userId]);
+        // Find the student account
+        $stmt = $pdo->prepare(
+            "SELECT id, is_active
+             FROM users
+             WHERE id = ? AND role = 'student'"
+        );
 
-    if ($stmt->rowCount() > 0) {
+        $stmt->execute([$userId]);
 
+        $student = $stmt->fetch(PDO::FETCH_ASSOC);
+
+        if (!$student) {
+            flash('error', 'Student account not found.');
+            redirect('admin/manage_users.php');
+        }
+
+        // Toggle account status
+        $newStatus = (int)$student['is_active'] === 1 ? 0 : 1;
+
+        $update = $pdo->prepare(
+            "UPDATE users
+             SET is_active = ?
+             WHERE id = ? AND role = 'student'"
+        );
+
+        $update->execute([$newStatus, $userId]);
+
+        // Record administrator activity
         log_admin_action(
             $pdo,
             (int)current_user()['id'],
-            "Changed account status for student #$userId"
+            ($newStatus === 1 ? 'Activated' : 'Deactivated')
+            . " student account #$userId"
         );
 
         flash(
             'success',
-            'Student account status updated.'
+            $newStatus === 1
+                ? 'Student account activated successfully.'
+                : 'Student account deactivated successfully.'
         );
 
-    } else {
+    } catch (PDOException $e) {
 
-        flash(
-            'error',
-            'Student not found or account status unchanged.'
-        );
+        error_log($e->getMessage());
+
+        flash('error', 'Unable to update student account.');
 
     }
 
-    redirect('manage_users.php');
-
+    redirect('admin/manage_users.php');
 }
 
-// Retrieve students
+// Retrieve all student accounts
 $students = $pdo->query(
     "SELECT
         id,
@@ -68,24 +86,24 @@ $students = $pdo->query(
      FROM users
      WHERE role = 'student'
      ORDER BY created_at DESC"
-)->fetchAll();
+)->fetchAll(PDO::FETCH_ASSOC);
 
 $pageTitle = 'Manage Students';
 
 require __DIR__ . '/../includes/header.php';
-
 require __DIR__ . '/../includes/navbar.php';
 
 ?>
 
 <h1>Manage Student Accounts</h1>
 
+<?php show_flash(); ?>
+
 <div class="table-wrap">
 
 <table>
 
     <thead>
-
         <tr>
             <th>Name</th>
             <th>Email</th>
@@ -94,7 +112,6 @@ require __DIR__ . '/../includes/navbar.php';
             <th>Registered</th>
             <th>Action</th>
         </tr>
-
     </thead>
 
     <tbody>
@@ -102,35 +119,24 @@ require __DIR__ . '/../includes/navbar.php';
     <?php foreach ($students as $student): ?>
 
         <tr>
+            <td><?= e($student['full_name']) ?></td>
+
+            <td><?= e($student['email']) ?></td>
+
+            <td><?= e($student['student_number']) ?></td>
 
             <td>
-                <?= e($student['full_name']) ?>
-            </td>
-
-            <td>
-                <?= e($student['email']) ?>
-            </td>
-
-            <td>
-                <?= e($student['student_number']) ?>
-            </td>
-
-            <td>
-
-                <?= $student['is_active']
+                <?= (int)$student['is_active'] === 1
                     ? 'Active'
-                    : 'Inactive'
-                ?>
-
+                    : 'Inactive' ?>
             </td>
 
-            <td>
-                <?= e($student['created_at']) ?>
-            </td>
+            <td><?= e($student['created_at']) ?></td>
 
             <td>
-
-                <form method="POST" class="inline">
+                <form method="POST"
+                      action="<?= BASE_URL ?>/admin/manage_users.php"
+                      class="inline">
 
                     <input
                         type="hidden"
@@ -147,30 +153,23 @@ require __DIR__ . '/../includes/navbar.php';
                     <button
                         type="submit"
                         class="button small secondary"
-                        data-confirm="Change this student's account status?"
+                        onclick="return confirm('Change this student account status?');"
                     >
-
-                        <?= $student['is_active']
+                        <?= (int)$student['is_active'] === 1
                             ? 'Deactivate'
-                            : 'Activate'
-                        ?>
-
+                            : 'Activate' ?>
                     </button>
 
                 </form>
-
             </td>
-
         </tr>
 
     <?php endforeach; ?>
 
     <?php if (empty($students)): ?>
-
         <tr>
             <td colspan="6">No registered students found.</td>
         </tr>
-
     <?php endif; ?>
 
     </tbody>
@@ -179,8 +178,4 @@ require __DIR__ . '/../includes/navbar.php';
 
 </div>
 
-<?php
-
-require __DIR__ . '/../includes/footer.php';
-
-?>
+<?php require __DIR__ . '/../includes/footer.php'; ?>

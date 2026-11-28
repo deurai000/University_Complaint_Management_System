@@ -147,7 +147,7 @@ require __DIR__ . '/../includes/navbar.php';
 
 </ul>
 
-<a href="my_complaints.php" class="button secondary">
+<a href="my_complaint.php" class="button secondary">
     Back to My Complaints
 </a>
 
