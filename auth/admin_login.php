@@ -1,91 +1,95 @@
 <?php
 
-$pageTitle = "Admin login";
+declare(strict_types=1);
 
-// Start session
-if (session_status() === PHP_SESSION_NONE) {
-    session_start();
+require_once __DIR__ . '/../includes/auth.php';
+
+// Redirect already logged-in administrators
+if (
+    !empty($_SESSION['user']) &&
+    ($_SESSION['user']['role'] ?? '') === 'admin'
+) {
+    redirect('admin/dashboard.php');
 }
 
-// Connect to database
-require_once __DIR__ . "/../config/database.php";
-
-// Initialize variables
 $errors = [];
-$email = "";
+$email = '';
 
-// Generate CSRF token
-if (empty($_SESSION["csrf_token"])) {
-    $_SESSION["csrf_token"] = bin2hex(random_bytes(32));
-}
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
-// Process login form
-if ($_SERVER["REQUEST_METHOD"] === "POST") {
+    verify_csrf();
 
-    // Verify CSRF token
+    $email = trim($_POST['email'] ?? '');
+    $password = $_POST['password'] ?? '';
+
+    // Validate email
     if (
-        !isset($_POST["csrf_token"]) ||
-        !hash_equals($_SESSION["csrf_token"], $_POST["csrf_token"])
+        $email === '' ||
+        !filter_var($email, FILTER_VALIDATE_EMAIL)
     ) {
-        $errors[] = "Invalid form submission. Please try again.";
+        $errors[] = 'Please enter a valid email address.';
     }
 
-    // Collect form data
-    $email = trim($_POST["email"] ?? "");
-    $password = $_POST["password"] ?? "";
-
-    // Validate inputs
-    if ($email === "" || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
-        $errors[] = "Please enter a valid email address.";
+    // Validate password
+    if ($password === '') {
+        $errors[] = 'Please enter your password.';
     }
 
-    if ($password === "") {
-        $errors[] = "Please enter your password.";
-    }
-
-    // Authenticate the account before choosing its dashboard.
     if (empty($errors)) {
 
         try {
 
-            $query = "SELECT id, full_name, email, password,
-                             student_number, department, role
-                      FROM users
-                      WHERE email = :email
-                      AND role = 'admin'
-                      LIMIT 1";
+            // Find administrator account
+            $stmt = $pdo->prepare(
+                "SELECT
+                    id,
+                    full_name,
+                    email,
+                    password_hash,
+                    role,
+                    is_active
+                 FROM users
+                 WHERE email = ?
+                 AND role = 'admin'
+                 LIMIT 1"
+            );
 
-            $stmt = $conn->prepare($query);
+            $stmt->execute([$email]);
 
-            $stmt->execute([
-                ":email" => $email
-            ]);
+            $user = $stmt->fetch(PDO::FETCH_ASSOC);
 
-            $user = $stmt->fetch();
-
-            // Verify password
-            if ($user && password_verify($password, $user["password"])) {
+            // Verify credentials and account status
+            if (
+                $user &&
+                (int)$user['is_active'] === 1 &&
+                password_verify(
+                    $password,
+                    $user['password_hash']
+                )
+            ) {
 
                 // Prevent session fixation
                 session_regenerate_id(true);
 
-                // Store user information in session
-                $_SESSION["user_id"] = $user["id"];
-                $_SESSION["full_name"] = $user["full_name"];
-                $_SESSION["email"] = $user["email"];
-                $_SESSION["student_number"] = $user["student_number"];
-                $_SESSION["department"] = $user["department"];
-                $_SESSION["role"] = $user["role"];
+                // Store authenticated user
+                $_SESSION['user'] = [
+                    'id' => (int)$user['id'],
+                    'full_name' => $user['full_name'],
+                    'email' => $user['email'],
+                    'role' => $user['role']
+                ];
 
-                // Rotate CSRF token
-                $_SESSION["csrf_token"] = bin2hex(random_bytes(32));
+                // Generate a fresh CSRF token
+                $_SESSION['csrf_token'] =
+                    bin2hex(random_bytes(32));
 
-                header("Location: ../admin/dashboard.php");
-                exit();
+                // Redirect to administrator dashboard
+                redirect('admin/dashboard.php');
 
             } else {
 
-                $errors[] = "Incorrect email or password.";
+                $errors[] =
+                    'Incorrect email or password.';
 
             }
 
@@ -93,29 +97,36 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
             error_log($e->getMessage());
 
-            $errors[] = "Something went wrong. Please try again later.";
+            $errors[] =
+                'A database error occurred. Please try again.';
+
         }
+
     }
+
 }
 
-// Load website header
+$pageTitle = 'Administrator Login';
 
-include __DIR__ . "/../includes/header.php";
+require __DIR__ . '/../includes/header.php';
 
 ?>
 
-<section class="form-container">
+<div class="form-card narrow">
 
-    <h1><?= htmlspecialchars($pageTitle) ?></h1>
+    <h1>Administrator Login</h1>
 
-    <!-- Display errors -->
+    <p class="muted">
+        Sign in to access the UCMS administration panel.
+    </p>
+
     <?php if (!empty($errors)): ?>
 
-        <div class="message error-message">
+        <div class="alert error">
 
             <?php foreach ($errors as $error): ?>
 
-                <p><?= htmlspecialchars($error) ?></p>
+                <p><?= e($error) ?></p>
 
             <?php endforeach; ?>
 
@@ -123,50 +134,49 @@ include __DIR__ . "/../includes/header.php";
 
     <?php endif; ?>
 
-    <!-- Login form -->
     <form method="POST" action="">
 
         <input
             type="hidden"
             name="csrf_token"
-            value="<?= htmlspecialchars($_SESSION["csrf_token"]) ?>"
+            value="<?= e(csrf_token()) ?>"
         >
 
-        <div class="form-group">
+        <label for="email">
+            Administrator Email
+        </label>
 
-            <label for="email">University Email</label>
+        <input
+            type="email"
+            id="email"
+            name="email"
+            value="<?= e($email) ?>"
+            placeholder="Enter administrator email"
+            required
+        >
 
-            <input
-                type="email"
-                id="email"
-                name="email"
-                value="<?= htmlspecialchars($email) ?>"
-                placeholder="Enter your email"
-                required
-            >
+        <label for="password">
+            Password
+        </label>
 
-        </div>
+        <input
+            type="password"
+            id="password"
+            name="password"
+            placeholder="Enter password"
+            required
+        >
 
-        <div class="form-group">
-
-            <label for="password">Password</label>
-
-            <input
-                type="password"
-                id="password"
-                name="password"
-                placeholder="Enter your password"
-                required
-            >
-
-        </div>
-
-        <button type="submit" class="btn btn-primary">
+        <button type="submit" class="button">
             Login
         </button>
 
     </form>
 
-</section>
+</div>
 
-<?php include __DIR__ . "/../includes/footer.php"; ?>
+<?php
+
+require __DIR__ . '/../includes/footer.php';
+
+?>
