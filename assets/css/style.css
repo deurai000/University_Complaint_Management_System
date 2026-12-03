@@ -33,6 +33,9 @@ h1, h2, h3 {
 ================================= */
 
 .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 20;
     background: #172b4d;
     color: white;
     padding: 14px 5%;
@@ -45,9 +48,10 @@ h1, h2, h3 {
     font-size: 23px;
     font-weight: bold;
     color: white;
+    padding: 2px 6px;
 }
 
-.topbar nav {
+.topbar-controls {
     display: flex;
     align-items: center;
     gap: 20px;
@@ -55,6 +59,39 @@ h1, h2, h3 {
 
 .topbar a {
     color: white;
+}
+
+.topbar .topbar-action {
+    padding: 6px 14px;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    font-weight: bold;
+    text-decoration: none;
+}
+
+.topbar .topbar-login {
+    background: #e6edf6;
+    color: #172b4d;
+}
+
+.topbar .topbar-login:hover {
+    background: #cdddf0;
+}
+
+.topbar .topbar-register,
+.topbar .topbar-logout {
+    border-color: #a9bdd6;
+}
+
+.topbar .topbar-register:hover,
+.topbar .topbar-logout:hover {
+    background: #294365;
+    border-color: white;
+}
+
+.topbar .topbar-action:focus-visible {
+    outline: 2px solid #a9d1f4;
+    outline-offset: 3px;
 }
 
 .welcome {
@@ -140,6 +177,54 @@ textarea:focus {
    BUTTONS
 ================================= */
 
+.password-field {
+    position: relative;
+}
+
+.password-field input {
+    padding-right: 48px;
+}
+
+.password-toggle {
+    position: absolute;
+    top: 50%;
+    right: 4px;
+    transform: translateY(-50%);
+    display: grid;
+    place-items: center;
+    width: 38px;
+    height: 34px;
+    padding: 0;
+    border: 0;
+    border-radius: 5px;
+    background: transparent;
+    color: #42566e;
+    cursor: pointer;
+}
+
+.password-toggle:hover,
+.password-toggle:focus-visible {
+    background: #e6edf6;
+}
+
+.password-toggle svg {
+    width: 20px;
+    height: 20px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.7;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.password-eye-slash {
+    display: none;
+}
+
+.password-toggle.is-visible .password-eye-slash {
+    display: initial;
+}
+
 .button {
     display: inline-block;
     background: #1769aa;
@@ -180,23 +265,83 @@ textarea:focus {
    NAVIGATION
 ================================= */
 
-.subnav {
-    display: flex;
-    gap: 10px;
-    flex-wrap: wrap;
-    margin-bottom: 24px;
+.site-menu {
+    position: relative;
 }
 
-.subnav a {
-    background: #e6edf6;
+.menu-toggle {
+    display: grid;
+    place-items: center;
+    min-height: 38px;
+    list-style: none;
+    cursor: pointer;
+}
+
+.menu-toggle::-webkit-details-marker {
+    display: none;
+}
+
+.menu-toggle:hover,
+.site-menu[open] .menu-toggle {
+    background: #294365;
+}
+
+.menu-bars {
+    width: 20px;
+    height: 2px;
+    background: currentColor;
+    box-shadow: 0 -6px currentColor, 0 6px currentColor;
+}
+
+.subnav {
+    position: absolute;
+    top: 100%;
+    right: 0;
+    z-index: 10;
+    display: grid;
+    gap: 4px;
+    width: max-content;
+    min-width: 170px;
+    padding: 6px;
+    border: 1px solid #cbd3df;
+    border-radius: 8px;
+    background: white;
+    box-shadow: 0 5px 20px #1d355725;
+}
+
+.topbar .subnav a {
     padding: 8px 12px;
     border-radius: 6px;
     color: #17365d;
 }
 
+.topbar .subnav a:hover,
+.topbar .subnav a:focus-visible {
+    background: #cdddf0;
+    text-decoration: none;
+}
+
 /* =================================
    DASHBOARD STATISTICS
 ================================= */
+
+.student-encouragement {
+    margin: 20px 0;
+    padding: 20px 24px;
+    border: 1px solid #d0e1f3;
+    border-left: 4px solid #1769aa;
+    border-radius: 10px;
+    background: #eaf4ff;
+}
+
+.student-encouragement h2 {
+    margin: 0 0 6px;
+}
+
+.student-encouragement p {
+    max-width: 65ch;
+    margin: 0;
+}
 
 .stats {
     display: grid;

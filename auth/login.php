@@ -1,6 +1,6 @@
 <?php
 
-require_once __DIR__ . '/includes/auth.php';
+require_once __DIR__ . '/../includes/auth.php';
 
 if (!empty($_SESSION['user'])) {
 
@@ -63,7 +63,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 $pageTitle = 'Login';
 
-require __DIR__ . '/includes/header.php';
+require __DIR__ . '/../includes/header.php';
 
 ?>
 
@@ -105,7 +105,7 @@ require __DIR__ . '/includes/header.php';
 
     <!-- NEW: Forgot Password Link -->
     <p>
-        <a href="<?= BASE_URL ?>/forgot_password.php">
+        <a href="<?= BASE_URL ?>/auth/forgot_password.php">
             Forgot Password?
         </a>
     </p>
@@ -113,11 +113,11 @@ require __DIR__ . '/includes/header.php';
     <p>
         Don't have an account?
 
-        <a href="<?= BASE_URL ?>/register.php">
+        <a href="<?= BASE_URL ?>/auth/register.php">
             Register here
         </a>
     </p>
 
 </div>
 
-<?php require __DIR__ . '/includes/footer.php'; ?>
+<?php require __DIR__ . '/../includes/footer.php'; ?>

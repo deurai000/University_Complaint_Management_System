@@ -19,9 +19,10 @@ if (
 
     verify_csrf();
 
-    $name = trim($_POST['full_name'] ?? '');
+    $submittedName = $_POST['full_name'] ?? '';
+    $name = is_string($submittedName) ? trim($submittedName) : '';
 
-    if ($name === '' || strlen($name) > 120) {
+    if (!valid_full_name($name)) {
 
         $error = 'Please enter a valid name.';
 
@@ -77,20 +78,20 @@ if (
     $confirmPassword = $_POST['confirm_password'] ?? '';
 
     if (
-        $currentPassword === '' ||
-        $newPassword === '' ||
-        $confirmPassword === ''
+        !is_string($currentPassword) || $currentPassword === '' ||
+        !is_string($newPassword) || $newPassword === '' ||
+        !is_string($confirmPassword) || $confirmPassword === ''
     ) {
 
         $passwordError = 'Please complete all password fields.';
 
-    } elseif (strlen($newPassword) < 8) {
-
-        $passwordError = 'Your new password must contain at least 8 characters.';
-
     } elseif (strlen($newPassword) > 72) {
 
         $passwordError = 'Your new password is too long.';
+
+    } elseif (!valid_new_password($newPassword)) {
+
+        $passwordError = PASSWORD_REQUIREMENTS;
 
     } elseif ($newPassword !== $confirmPassword) {
 
@@ -169,7 +170,6 @@ if (
 $pageTitle = 'Edit Profile';
 
 require __DIR__ . '/../includes/header.php';
-require __DIR__ . '/../includes/navbar.php';
 
 ?>
 
@@ -204,7 +204,7 @@ require __DIR__ . '/../includes/navbar.php';
         <input
             type="text"
             name="full_name"
-            value="<?= e($_POST['full_name'] ?? $user['full_name']) ?>"
+            value="<?= e($name ?? $user['full_name']) ?>"
             maxlength="120"
             required
         >

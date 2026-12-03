@@ -18,7 +18,6 @@ $pageTitle = 'Admin Dashboard';
 
 require __DIR__ . '/../includes/header.php';
 
-require __DIR__ . '/../includes/navbar.php';
 
 ?>
 
@@ -55,21 +54,6 @@ require __DIR__ . '/../includes/navbar.php';
         <strong><?= (int)$stats['rejected'] ?></strong>
         <span>Rejected</span>
     </div>
-
-</div>
-
-<div class="actions">
-
-    <a href="view_complaint.php" class="button">
-        Manage Complaints
-    </a>
-
-    <a href="manage_users.php"
-       class="button secondary">
-
-        Manage Students
-
-    </a>
 
 </div>
 

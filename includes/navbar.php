@@ -1,4 +1,9 @@
-<nav class="subnav">
+<?php if (in_array($user['role'] ?? '', ['admin', 'student'], true)): ?>
+<details class="site-menu">
+    <summary class="topbar-action menu-toggle" aria-label="Navigation menu">
+        <span class="menu-bars" aria-hidden="true"></span>
+    </summary>
+    <nav class="subnav" aria-label="Page navigation">
 
 <?php if (($user['role'] ?? '') === 'admin'): ?>
 
@@ -38,4 +43,6 @@
 
 <?php endif; ?>
 
-</nav>
+    </nav>
+</details>
+<?php endif; ?>

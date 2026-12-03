@@ -22,7 +22,6 @@ $stats = $stmt->fetch();
 $pageTitle = 'Student Dashboard';
 
 require __DIR__ . '/../includes/header.php';
-require __DIR__ . '/../includes/navbar.php';
 
 ?>
 
@@ -32,6 +31,12 @@ require __DIR__ . '/../includes/navbar.php';
     Welcome back,
     <strong><?= e(current_user()['full_name']) ?></strong>
 </p>
+
+<section class="student-encouragement" aria-labelledby="student-encouragement-title">
+    <h2 id="student-encouragement-title">It’s okay to speak up</h2>
+    <p>If something is affecting your university experience, you can tell us in your own words. Start with what happened and what would help. You can follow any updates in My Complaints.</p>
+    <a class="button" href="<?= BASE_URL ?>/student/submit_complaint.php">Submit a Complaint</a>
+</section>
 
 <div class="stats">
 
@@ -54,20 +59,6 @@ require __DIR__ . '/../includes/navbar.php';
         <strong><?= (int)($stats['resolved'] ?? 0) ?></strong>
         <span>Resolved</span>
     </div>
-
-</div>
-
-<div class="actions">
-
-    <a href="<?= BASE_URL ?>/student/submit_complaint.php"
-       class="button">
-        Submit New Complaint
-    </a>
-
-    <a href="<?= BASE_URL ?>/student/my_complaint.php"
-       class="button secondary">
-        View My Complaints
-    </a>
 
 </div>
 

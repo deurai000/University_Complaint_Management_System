@@ -35,38 +35,39 @@ $user = current_user();
 
 <header class="topbar">
 
-    <a class="brand"
-       href="<?= BASE_URL ?>/index.php">
+    <span class="brand">
 
         UCMS
 
-    </a>
+    </span>
 
-    <nav>
+    <div class="topbar-controls">
 
         <?php if ($user): ?>
 
-            <span>
+            <span class="welcome">
                 Hello, <?= e($user['full_name']) ?>
             </span>
 
-            <a href="<?= BASE_URL ?>/logout.php">
+            <a class="topbar-action topbar-logout" href="<?= BASE_URL ?>/auth/logout.php">
                 Logout
             </a>
 
+            <?php require __DIR__ . '/navbar.php'; ?>
+
         <?php else: ?>
 
-            <a href="<?= BASE_URL ?>/login.php">
+            <a class="topbar-action topbar-login" href="<?= BASE_URL ?>/auth/login.php">
                 Login
             </a>
 
-            <a href="<?= BASE_URL ?>/register.php">
+            <a class="topbar-action topbar-register" href="<?= BASE_URL ?>/auth/register.php">
                 Register
             </a>
 
         <?php endif; ?>
 
-    </nav>
+    </div>
 
 </header>
 

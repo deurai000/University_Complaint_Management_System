@@ -2,7 +2,7 @@
 declare(strict_types=1);
 
 define('APP_NAME', 'University Complaint Management System');
-define('BASE_URL', '/SEE_project/University_Complaint_Management_System');
+define('BASE_URL', '/University_Complaint_Management_System');
 
 define(
     'UPLOAD_DIR',

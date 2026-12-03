@@ -1,29 +1,44 @@
 <?php
 
-require_once __DIR__ . '/includes/auth.php';
+require_once __DIR__ . '/../includes/auth.php';
 
 $error = '';
+$name = '';
+$studentNo = '';
+$email = '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     verify_csrf();
 
-    $name = trim($_POST['full_name'] ?? '');
+    $submittedName = $_POST['full_name'] ?? '';
+    $name = is_string($submittedName) ? trim($submittedName) : '';
 
-    $email = strtolower(trim($_POST['email'] ?? ''));
+    $submittedEmail = $_POST['email'] ?? '';
+    $email = is_string($submittedEmail) ? strtolower(trim($submittedEmail)) : '';
 
-    $studentNo = trim($_POST['student_number'] ?? '');
+    $submittedStudentNo = $_POST['student_number'] ?? '';
+    $studentNo = is_string($submittedStudentNo) ? $submittedStudentNo : '';
 
     $password = $_POST['password'] ?? '';
 
-    if (
-        $name === '' ||
-        !filter_var($email, FILTER_VALIDATE_EMAIL) ||
-        $studentNo === '' ||
-        strlen($password) < 8
-    ) {
+    if (!valid_full_name($name)) {
 
-        $error = 'Please enter valid information. Password must contain at least 8 characters.';
+        $error = 'Please enter a valid name.';
+
+    } elseif (preg_match('/\A[0-9]{1,8}\z/', $studentNo) !== 1) {
+
+        $error = 'Student number must contain 1 to 8 digits.';
+
+    } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+
+        $error = 'Please enter a valid email address.';
+
+    } elseif (!is_string($password) || !valid_new_password($password)) {
+
+        $error = is_string($password) && strlen($password) > 72
+            ? 'Your password is too long.'
+            : PASSWORD_REQUIREMENTS;
 
     } else {
 
@@ -51,7 +66,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 'Registration successful. Please log in.'
             );
 
-            redirect('login.php');
+            redirect('auth/login.php');
 
         } catch (PDOException $e) {
 
@@ -66,7 +81,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 $pageTitle = 'Student Registration';
 
-require __DIR__ . '/includes/header.php';
+require __DIR__ . '/../includes/header.php';
 
 ?>
 
@@ -92,18 +107,25 @@ require __DIR__ . '/includes/header.php';
 
         <input type="text"
                name="full_name"
+               value="<?= e($name) ?>"
+               maxlength="120"
                required>
 
         <label>Student Number</label>
 
         <input type="text"
                name="student_number"
+               value="<?= e($studentNo) ?>"
+               inputmode="numeric"
+               pattern="[0-9]{1,8}"
+               maxlength="8"
                required>
 
         <label>Email</label>
 
         <input type="email"
                name="email"
+               value="<?= e($email) ?>"
                required>
 
         <label>Password</label>
@@ -111,6 +133,8 @@ require __DIR__ . '/includes/header.php';
         <input type="password"
                name="password"
                minlength="8"
+               maxlength="72"
+               autocomplete="new-password"
                required>
 
         <button type="submit" class="button">
@@ -121,4 +145,4 @@ require __DIR__ . '/includes/header.php';
 
 </div>
 
-<?php require __DIR__ . '/includes/footer.php'; ?>
+<?php require __DIR__ . '/../includes/footer.php'; ?>

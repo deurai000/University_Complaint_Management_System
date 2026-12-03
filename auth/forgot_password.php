@@ -3,9 +3,9 @@ declare(strict_types=1);
 
 use PHPMailer\PHPMailer\PHPMailer;
 
-require_once __DIR__ . '/includes/auth.php';
-require_once __DIR__ . '/config/mail.php';
-require_once __DIR__ . '/vendor/autoload.php';
+require_once __DIR__ . '/../includes/auth.php';
+require_once __DIR__ . '/../config/mail.php';
+require_once __DIR__ . '/../vendor/autoload.php';
 
 $pageTitle = 'Password Recovery';
 
@@ -74,7 +74,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 // Generate reset URL.
                 $resetUrl = 'http://' . $_SERVER['HTTP_HOST']
                     . BASE_URL
-                    . '/reset_password.php?token='
+                    . '/auth/reset_password.php?token='
                     . urlencode($token);
 
                 try {
@@ -197,7 +197,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
-require __DIR__ . '/includes/header.php';
+require __DIR__ . '/../includes/header.php';
 ?>
 
 <div class="form-card narrow">
@@ -247,11 +247,11 @@ require __DIR__ . '/includes/header.php';
     </form>
 
     <p>
-        <a href="<?= BASE_URL ?>/login.php">
+        <a href="<?= BASE_URL ?>/auth/login.php">
             Back to Login
         </a>
     </p>
 
 </div>
 
-<?php require __DIR__ . '/includes/footer.php'; ?>
+<?php require __DIR__ . '/../includes/footer.php'; ?>

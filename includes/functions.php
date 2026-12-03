@@ -17,6 +17,17 @@ function e(?string $value): string {
 
 }
 
+function valid_full_name(string $name): bool {
+    return preg_match('/\A(?=.{1,120}\z)\p{L}[\p{L}\p{M}]*(?:[ ’\x27-]+\p{L}[\p{L}\p{M}]*)*\z/u', $name) === 1;
+}
+
+const PASSWORD_REQUIREMENTS = 'Use at least 8 characters, including an uppercase letter, a number, and a symbol.';
+
+function valid_new_password(string $password): bool {
+    return strlen($password) <= 72
+        && preg_match('/\A(?=.*\p{Lu})(?=.*[0-9])(?=.*[\p{P}\p{S}])[^\x00]{8,}\z/us', $password) === 1;
+}
+
 // Redirect users
 function redirect(string $path): never {
 
@@ -92,14 +103,14 @@ function require_login(): void {
 
         flash('error', 'Please log in first.');
 
-        redirect('login.php');
+        redirect('auth/login.php');
 
     }
 
 }
 
 // Check user role
-function require_role(string $role): void {
+function require_role(PDO $pdo, string $role): void {
 
     require_login();
 
@@ -111,6 +122,15 @@ function require_role(string $role): void {
 
         exit('Access denied.');
 
+    }
+
+    $stmt = $pdo->prepare('SELECT is_active FROM users WHERE id = ? AND role = ?');
+    $stmt->execute([(int)($_SESSION['user']['id'] ?? 0), $role]);
+
+    if ((int)$stmt->fetchColumn() !== 1) {
+        unset($_SESSION['user'], $_SESSION['csrf_token']);
+        flash('error', 'Your account is no longer active.');
+        redirect('auth/login.php');
     }
 
 }
