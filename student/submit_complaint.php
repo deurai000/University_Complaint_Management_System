@@ -8,7 +8,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     verify_csrf();
 
-    $title = trim($_POST['title'] ?? '');
+    $submittedTitle = $_POST['title'] ?? '';
+    $title = is_string($submittedTitle) ? trim($submittedTitle, ' ') : '';
 
     $category = trim($_POST['category'] ?? '');
 
@@ -23,9 +24,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         'Other'
     ];
 
-    if (
-        $title === '' ||
-        strlen($title) > 180 ||
+    if (preg_match('/\A(?=.{1,180}\z)\p{L}+(?: +\p{L}+)*\z/u', $title) !== 1) {
+
+        $error = 'Use only letters and spaces in the complaint title (up to 180 characters).';
+
+    } elseif (
         !in_array($category, $allowedCategories, true) ||
         strlen($description) < 10
     ) {
@@ -189,7 +192,6 @@ $pageTitle = 'Submit Complaint';
 
 require __DIR__ . '/../includes/header.php';
 
-require __DIR__ . '/../includes/navbar.php';
 
 ?>
 
@@ -223,8 +225,12 @@ require __DIR__ . '/../includes/navbar.php';
             type="text"
             name="title"
             maxlength="180"
+            pattern=" *\p{L}+( +\p{L}+)* *"
+            aria-describedby="title-help"
             required
         >
+
+        <small id="title-help">Use letters and spaces only.</small>
 
         <label>Complaint Category</label>
 

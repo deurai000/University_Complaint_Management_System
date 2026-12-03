@@ -36,7 +36,7 @@ require __DIR__ . '/includes/header.php';
     <div class="actions">
 
     <a class="button"
-       href="<?= BASE_URL ?>/login.php">
+       href="<?= BASE_URL ?>/auth/login.php">
         Student Login
     </a>
 
@@ -46,7 +46,7 @@ require __DIR__ . '/includes/header.php';
     </a>
 
     <a class="button secondary"
-       href="<?= BASE_URL ?>/register.php">
+       href="<?= BASE_URL ?>/auth/register.php">
         Student Registration
     </a>
 

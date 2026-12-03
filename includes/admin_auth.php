@@ -2,5 +2,5 @@
 
 require_once __DIR__ . '/auth.php';
 
-require_role('admin');
+require_role($pdo, 'admin');
 

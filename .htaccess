@@ -2,3 +2,7 @@
 Options -Indexes
 
 DirectoryIndex index.php
+
+# Keep existing bookmarks and previously issued password reset links working.
+RewriteEngine On
+RewriteRule ^(login|register|logout|forgot_password|reset_password)\.php$ auth/$1.php [END]

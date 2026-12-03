@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-require_once __DIR__ . '/includes/auth.php';
+require_once __DIR__ . '/../includes/auth.php';
 
 $pageTitle = 'Reset Password';
 
@@ -56,15 +56,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $confirmPassword = $_POST['confirm_password'] ?? '';
 
         if (
-            $newPassword === '' ||
-            $confirmPassword === ''
+            !is_string($newPassword) || $newPassword === '' ||
+            !is_string($confirmPassword) || $confirmPassword === ''
         ) {
 
             $error = 'Please complete both password fields.';
 
-        } elseif (strlen($newPassword) < 8) {
+        } elseif (strlen($newPassword) > 72) {
 
-            $error = 'Password must contain at least 8 characters.';
+            $error = 'Your new password is too long.';
+
+        } elseif (!valid_new_password($newPassword)) {
+
+            $error = PASSWORD_REQUIREMENTS;
 
         } elseif ($newPassword !== $confirmPassword) {
 
@@ -119,7 +123,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     'Your password has been reset successfully. Please log in.'
                 );
 
-                redirect('login.php');
+                redirect('auth/login.php');
 
             } catch (Throwable $e) {
 
@@ -135,7 +139,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
-require __DIR__ . '/includes/header.php';
+require __DIR__ . '/../includes/header.php';
 ?>
 
 <div class="form-card narrow">
@@ -177,6 +181,8 @@ require __DIR__ . '/includes/header.php';
                 id="new_password"
                 name="new_password"
                 minlength="8"
+                maxlength="72"
+                autocomplete="new-password"
                 required
             >
 
@@ -189,6 +195,8 @@ require __DIR__ . '/includes/header.php';
                 id="confirm_password"
                 name="confirm_password"
                 minlength="8"
+                maxlength="72"
+                autocomplete="new-password"
                 required
             >
 
@@ -204,7 +212,7 @@ require __DIR__ . '/includes/header.php';
             This reset link is invalid, expired, or has already been used.
         </p>
 
-        <a href="<?= BASE_URL ?>/forgot_password.php">
+        <a href="<?= BASE_URL ?>/auth/forgot_password.php">
             Request Another Reset Link
         </a>
 
@@ -212,4 +220,4 @@ require __DIR__ . '/includes/header.php';
 
 </div>
 
-<?php require __DIR__ . '/includes/footer.php'; ?>
+<?php require __DIR__ . '/../includes/footer.php'; ?>
