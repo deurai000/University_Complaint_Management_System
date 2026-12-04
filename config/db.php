@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/settings.php';
 
-$host = 'localhost';
-$dbname = 'ucms_db';
-$username = 'root';
-$password = '';
+$host = getenv('UCMS_DB_HOST') ?: 'localhost';
+$dbname = getenv('UCMS_DB_NAME') ?: 'ucms_db';
+$username = getenv('UCMS_DB_USER') ?: 'root';
+$password = getenv('UCMS_DB_PASSWORD') ?: '';
 
 try {
 

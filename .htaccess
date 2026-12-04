@@ -5,4 +5,8 @@ DirectoryIndex index.php
 
 # Keep existing bookmarks and previously issued password reset links working.
 RewriteEngine On
+# Complaint evidence must pass the authenticated PHP download handler.
+RewriteRule ^uploads/complaints/ - [F,END]
+# Database scripts are setup files, not public downloads.
+RewriteRule ^database/.*\.sql$ - [F,END]
 RewriteRule ^(login|register|logout|forgot_password|reset_password)\.php$ auth/$1.php [END]

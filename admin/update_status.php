@@ -12,7 +12,7 @@ verify_csrf();
 // Get submitted information
 $id = filter_input(INPUT_POST, 'complaint_id', FILTER_VALIDATE_INT);
 $status = $_POST['status'] ?? '';
-$response = trim($_POST['response'] ?? '');
+$response = trim(post_text('response'));
 
 $allowedStatuses = [
     'Pending',
@@ -24,6 +24,7 @@ $allowedStatuses = [
 // Validate information
 if (
     !$id ||
+    !is_string($_POST['response'] ?? '') ||
     !in_array($status, $allowedStatuses, true) ||
     strlen($response) > 10000
 ) {

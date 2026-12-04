@@ -85,6 +85,22 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                 $pdo->beginTransaction();
 
+                // Serialize password changes for this account and recheck the token.
+                $account = $pdo->prepare("SELECT id FROM users WHERE id = ? AND role = 'student' AND is_active = 1 FOR UPDATE");
+                $account->execute([(int)$reset['user_id']]);
+                if (!$account->fetchColumn()) {
+                    throw new DomainException('Reset no longer valid.');
+                }
+
+                $claim = $pdo->prepare(
+                    "UPDATE password_resets SET used_at = NOW()
+                     WHERE id = ? AND token_hash = ? AND used_at IS NULL AND expires_at > NOW()"
+                );
+                $claim->execute([(int)$reset['id'], $tokenHash]);
+                if ($claim->rowCount() !== 1) {
+                    throw new DomainException('Reset no longer valid.');
+                }
+
                 $update = $pdo->prepare(
                     "UPDATE users
                      SET password_hash = ?
@@ -94,16 +110,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $update->execute([
                     $newHash,
                     (int)$reset['user_id']
-                ]);
-
-                $markUsed = $pdo->prepare(
-                    "UPDATE password_resets
-                     SET used_at = NOW()
-                     WHERE id = ? AND used_at IS NULL"
-                );
-
-                $markUsed->execute([
-                    (int)$reset['id']
                 ]);
 
                 $deleteOthers = $pdo->prepare(
@@ -117,6 +123,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 ]);
 
                 $pdo->commit();
+                unset($_SESSION['user']);
+                session_regenerate_id(true);
 
                 flash(
                     'success',
@@ -125,6 +133,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                 redirect('auth/login.php');
 
+            } catch (DomainException $e) {
+                if ($pdo->inTransaction()) {
+                    $pdo->rollBack();
+                }
+                $validToken = false;
+                $error = 'This password-reset link is invalid or has expired.';
             } catch (Throwable $e) {
 
                 if ($pdo->inTransaction()) {

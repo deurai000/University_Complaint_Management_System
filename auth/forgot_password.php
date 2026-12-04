@@ -16,7 +16,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     verify_csrf();
 
-    $email = trim($_POST['email'] ?? '');
+    $email = trim(post_text('email'));
 
     if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
 
@@ -72,8 +72,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 ]);
 
                 // Generate reset URL.
-                $resetUrl = 'http://' . $_SERVER['HTTP_HOST']
-                    . BASE_URL
+                $resetUrl = APP_URL
                     . '/auth/reset_password.php?token='
                     . urlencode($token);
 

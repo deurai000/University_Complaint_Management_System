@@ -70,8 +70,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         } catch (PDOException $e) {
 
-            $error =
-                'Email or student number already exists.';
+            error_log('UCMS registration: ' . $e->getMessage());
+            $error = ($e->errorInfo[1] ?? null) === 1062
+                ? 'Email or student number already exists.'
+                : 'Unable to register your account. Please try again.';
 
         }
 

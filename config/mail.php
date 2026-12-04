@@ -1,17 +1,22 @@
 <?php
 declare(strict_types=1);
 
-// Gmail SMTP configuration
-define('SMTP_HOST', 'smtp.gmail.com');
-define('SMTP_PORT', 587);
-define('SMTP_ENCRYPTION', 'tls');
-
-// Gmail account used to send UCMS emails
-define('SMTP_USERNAME', 'streetsboy11@gmail.com');
-
-// Google App Password (remove spaces when entering it)
-define('SMTP_PASSWORD', 'mxaq rcmy bkfo bahm');
-
-// Email sender details
-define('MAIL_FROM_EMAIL', SMTP_USERNAME);
-define('MAIL_FROM_NAME', 'University Complaint Management System');
+// Local credentials are intentionally excluded from Git.
+$localMail = __DIR__ . '/mail.local.php';
+if (is_file($localMail)) {
+    require_once $localMail;
+}
+$defaults = [
+    'SMTP_HOST' => getenv('UCMS_SMTP_HOST') ?: 'smtp.gmail.com',
+    'SMTP_PORT' => (int)(getenv('UCMS_SMTP_PORT') ?: 587),
+    'SMTP_ENCRYPTION' => 'tls',
+    'SMTP_USERNAME' => getenv('UCMS_SMTP_USERNAME') ?: '',
+    'SMTP_PASSWORD' => getenv('UCMS_SMTP_PASSWORD') ?: '',
+    'MAIL_FROM_EMAIL' => getenv('UCMS_MAIL_FROM_EMAIL') ?: (getenv('UCMS_SMTP_USERNAME') ?: ''),
+    'MAIL_FROM_NAME' => 'UCMS Support',
+];
+foreach ($defaults as $name => $value) {
+    if (!defined($name)) {
+        define($name, $value);
+    }
+}
