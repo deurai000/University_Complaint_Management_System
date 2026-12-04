@@ -96,6 +96,10 @@ require __DIR__ . '/../includes/header.php';
 
     <hr>
 
+    <?php if (!empty($complaint['attachment'])): ?>
+        <p><a href="<?= BASE_URL ?>/attachment.php?id=<?= (int)$complaint['id'] ?>" target="_blank" rel="noopener">View supporting attachment</a></p>
+    <?php endif; ?>
+
     <h3>Administrator Response</h3>
 
     <?php if (!empty($complaint['admin_response'])): ?>

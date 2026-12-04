@@ -512,3 +512,7 @@ tr:last-child td {
     }
 
 }
+input::-ms-reveal,
+input::-ms-clear {
+    display: none;
+}

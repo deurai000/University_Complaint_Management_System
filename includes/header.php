@@ -23,11 +23,11 @@ $user = current_user();
     </title>
 
     <link rel="stylesheet"
-          href="<?= BASE_URL ?>/assets/css/style.css">
+      href="<?= BASE_URL ?>/assets/css/style.css?v=2">
 
-    <script defer
-            src="<?= BASE_URL ?>/assets/js/script.js">
-    </script>
+<script defer
+        src="<?= BASE_URL ?>/assets/js/script.js?v=2">
+</script>
 
 </head>
 

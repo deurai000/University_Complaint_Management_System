@@ -3,6 +3,10 @@
 require_once __DIR__ . '/../includes/student_auth.php';
 
 $error = '';
+$title = '';
+$category = '';
+$description = '';
+$allowedCategories = ['Academic', 'Facilities', 'Administration', 'IT Services', 'Accommodation', 'Other'];
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
@@ -11,18 +15,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $submittedTitle = $_POST['title'] ?? '';
     $title = is_string($submittedTitle) ? trim($submittedTitle, ' ') : '';
 
-    $category = trim($_POST['category'] ?? '');
+    $category = trim(post_text('category'));
 
-    $description = trim($_POST['description'] ?? '');
-
-    $allowedCategories = [
-        'Academic',
-        'Facilities',
-        'Administration',
-        'IT Services',
-        'Accommodation',
-        'Other'
-    ];
+    $description = trim(post_text('description'));
 
     if (preg_match('/\A(?=.{1,180}\z)\p{L}+(?: +\p{L}+)*\z/u', $title) !== 1) {
 
@@ -30,7 +25,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     } elseif (
         !in_array($category, $allowedCategories, true) ||
-        strlen($description) < 10
+        strlen($description) < 10 || strlen($description) > 60000
     ) {
 
         $error = 'Please complete all fields correctly.';
@@ -40,72 +35,78 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $attachment = null;
 
         // Process optional attachment
-        if (!empty($_FILES['attachment']['name'])) {
+        if (isset($_FILES['attachment']) && ($_FILES['attachment']['error'] ?? null) !== UPLOAD_ERR_NO_FILE) {
 
             $file = $_FILES['attachment'];
-
-            $allowedTypes = [
-                'pdf' => 'application/pdf',
-                'png' => 'image/png',
-                'jpg' => 'image/jpeg',
-                'jpeg' => 'image/jpeg'
-            ];
-
-            $extension = strtolower(
-                pathinfo(
-                    $file['name'],
-                    PATHINFO_EXTENSION
-                )
-            );
-
-            $mime = '';
-
-            if (
-                $file['error'] === UPLOAD_ERR_OK &&
-                is_uploaded_file($file['tmp_name'])
-            ) {
-
-                $mime = mime_content_type(
-                    $file['tmp_name']
-                );
-
-            }
-
-            if (
-                $file['error'] !== UPLOAD_ERR_OK ||
-                $file['size'] > MAX_UPLOAD_BYTES ||
-                !isset($allowedTypes[$extension]) ||
-                $allowedTypes[$extension] !== $mime
-            ) {
-
-                $error =
-                    'Invalid attachment. Use PDF, PNG or JPG up to 5 MB.';
-
+            if (!is_array($file) || !is_string($file['name'] ?? null)
+                || !is_string($file['tmp_name'] ?? null) || !is_int($file['error'] ?? null)
+                || !is_int($file['size'] ?? null)) {
+                $error = 'Invalid attachment. Choose one PDF, PNG or JPG up to 5 MB.';
             } else {
 
-                if (!is_dir(UPLOAD_DIR)) {
+                $allowedTypes = [
+                    'pdf' => 'application/pdf',
+                    'png' => 'image/png',
+                    'jpg' => 'image/jpeg',
+                    'jpeg' => 'image/jpeg'
+                ];
 
-                    mkdir(UPLOAD_DIR, 0750, true);
+                $extension = strtolower(
+                    pathinfo(
+                        $file['name'],
+                        PATHINFO_EXTENSION
+                    )
+                );
 
-                }
-
-                $attachment =
-                    bin2hex(random_bytes(16)) .
-                    '.' . $extension;
+                $mime = '';
 
                 if (
-                    !move_uploaded_file(
-                        $file['tmp_name'],
-                        UPLOAD_DIR . $attachment
-                    )
+                    $file['error'] === UPLOAD_ERR_OK &&
+                    is_uploaded_file($file['tmp_name'])
                 ) {
 
-                    $error = 'Could not upload attachment.';
-
-                    $attachment = null;
+                    $mime = mime_content_type(
+                        $file['tmp_name']
+                    );
 
                 }
 
+                if (
+                    $file['error'] !== UPLOAD_ERR_OK ||
+                    $file['size'] > MAX_UPLOAD_BYTES ||
+                    !isset($allowedTypes[$extension]) ||
+                    $allowedTypes[$extension] !== $mime
+                ) {
+
+                    $error =
+                        'Invalid attachment. Use PDF, PNG or JPG up to 5 MB.';
+
+                } else {
+
+                    if (!is_dir(UPLOAD_DIR)) {
+
+                        mkdir(UPLOAD_DIR, 0750, true);
+
+                    }
+
+                    $attachment =
+                        bin2hex(random_bytes(16)) .
+                        '.' . $extension;
+
+                    if (
+                        !move_uploaded_file(
+                            $file['tmp_name'],
+                            UPLOAD_DIR . $attachment
+                        )
+                    ) {
+
+                        $error = 'Could not upload attachment.';
+
+                        $attachment = null;
+
+                    }
+
+                }
             }
 
         }
@@ -177,6 +178,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $pdo->rollBack();
                 }
 
+                if ($attachment !== null && is_file(UPLOAD_DIR . $attachment)) {
+                    unlink(UPLOAD_DIR . $attachment);
+                }
+                error_log('UCMS complaint submission: ' . $e->getMessage());
+
                 $error =
                     'Something went wrong while submitting your complaint.';
 
@@ -224,6 +230,7 @@ require __DIR__ . '/../includes/header.php';
         <input
             type="text"
             name="title"
+            value="<?= e($title) ?>"
             maxlength="180"
             pattern=" *\p{L}+( +\p{L}+)* *"
             aria-describedby="title-help"
@@ -238,17 +245,9 @@ require __DIR__ . '/../includes/header.php';
 
             <option value="">Select Category</option>
 
-            <option value="Academic">Academic</option>
-
-            <option value="Facilities">Facilities</option>
-
-            <option value="Administration">Administration</option>
-
-            <option value="IT Services">IT Services</option>
-
-            <option value="Accommodation">Accommodation</option>
-
-            <option value="Other">Other</option>
+            <?php foreach ($allowedCategories as $option): ?>
+                <option value="<?= e($option) ?>" <?= $category === $option ? 'selected' : '' ?>><?= e($option) ?></option>
+            <?php endforeach; ?>
 
         </select>
 
@@ -259,7 +258,7 @@ require __DIR__ . '/../includes/header.php';
             rows="7"
             minlength="10"
             required
-        ></textarea>
+        ><?= e($description) ?></textarea>
 
         <label>Supporting Document (Optional)</label>
 

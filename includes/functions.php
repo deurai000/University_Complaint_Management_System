@@ -7,6 +7,11 @@ if (session_status() === PHP_SESSION_NONE) {
 }
 
 // Securely display text
+function post_text(string $key): string {
+    $value = $_POST[$key] ?? '';
+    return is_string($value) ? $value : '';
+}
+
 function e(?string $value): string {
 
     return htmlspecialchars(
@@ -156,4 +161,39 @@ function log_admin_action(
 
     $stmt->execute([$adminId, $action]);
 
+}
+
+function authenticate_user(
+    PDO $pdo,
+    string $email,
+    string $password,
+    bool $adminOnly = false
+): bool {
+    $sql = "SELECT id, full_name, email, password_hash, role
+            FROM users
+            WHERE email = ? AND is_active = 1";
+
+    if ($adminOnly) {
+        $sql .= " AND role = 'admin' LIMIT 1";
+    }
+
+    $stmt = $pdo->prepare($sql);
+    $stmt->execute([$email]);
+    $user = $stmt->fetch(PDO::FETCH_ASSOC);
+
+    if (!$user || !password_verify($password, $user['password_hash'])) {
+        return false;
+    }
+
+    session_regenerate_id(true);
+    unset($user['password_hash']);
+
+    if ($adminOnly) {
+        $user['id'] = (int)$user['id'];
+        $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+    }
+
+    $_SESSION['user'] = $user;
+
+    return true;
 }

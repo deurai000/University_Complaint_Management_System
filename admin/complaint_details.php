@@ -116,7 +116,7 @@ require __DIR__ . '/../includes/header.php';
         <?php
         $file = basename($complaint['attachment']);
 
-        $fileUrl = BASE_URL . '/uploads/complaints/' . rawurlencode($file);
+        $fileUrl = BASE_URL . '/attachment.php?id=' . (int)$complaint['id'];
 
         $extension = strtolower(pathinfo($file, PATHINFO_EXTENSION));
         ?>
