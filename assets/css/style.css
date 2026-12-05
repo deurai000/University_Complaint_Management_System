@@ -1,7 +1,5 @@
 
-/* =================================
-   GENERAL SETTINGS
-================================= */
+/*GENERAL SETTINGS*/
 
 * {
     box-sizing: border-box;
@@ -28,9 +26,7 @@ h1, h2, h3 {
     color: #172b4d;
 }
 
-/* =================================
-   HEADER
-================================= */
+/*HEADER*/
 
 .topbar {
     position: sticky;
@@ -98,9 +94,7 @@ h1, h2, h3 {
     color: #dce6f5;
 }
 
-/* =================================
-   MAIN CONTAINER
-================================= */
+/*MAIN CONTAINER*/
 
 .container {
     max-width: 1120px;
@@ -109,9 +103,7 @@ h1, h2, h3 {
     min-height: 70vh;
 }
 
-/* =================================
-   HOMEPAGE
-================================= */
+/*HOMEPAGE*/
 
 .hero {
     background: white;
@@ -127,9 +119,7 @@ h1, h2, h3 {
     font-size: 34px;
 }
 
-/* =================================
-   FORMS
-================================= */
+/*FORMS*/
 
 .form-card {
     background: white;
@@ -173,9 +163,7 @@ textarea:focus {
     border-color: #1769aa;
 }
 
-/* =================================
-   BUTTONS
-================================= */
+/*BUTTONS*/
 
 .password-field {
     position: relative;
@@ -261,9 +249,7 @@ textarea:focus {
     margin: 20px 0;
 }
 
-/* =================================
-   NAVIGATION
-================================= */
+/*NAVIGATION*/
 
 .site-menu {
     position: relative;
@@ -321,9 +307,7 @@ textarea:focus {
     text-decoration: none;
 }
 
-/* =================================
-   DASHBOARD STATISTICS
-================================= */
+/*DASHBOARD STATISTICS*/
 
 .student-encouragement {
     margin: 20px 0;
@@ -369,9 +353,7 @@ textarea:focus {
     color: #667085;
 }
 
-/* =================================
-   TABLES
-================================= */
+/*TABLES*/
 
 .table-wrap {
     overflow-x: auto;
@@ -402,9 +384,7 @@ tr:last-child td {
     border-bottom: none;
 }
 
-/* =================================
-   STATUS
-================================= */
+/*STATUS*/
 
 .status {
     background: #edf2f8;
@@ -413,9 +393,7 @@ tr:last-child td {
     font-size: 13px;
 }
 
-/* =================================
-   ALERT MESSAGES
-================================= */
+/*ALERT MESSAGES*/
 
 .alert {
     padding: 12px 15px;
@@ -433,9 +411,7 @@ tr:last-child td {
     color: #9b2525;
 }
 
-/* =================================
-   HISTORY
-================================= */
+/*HISTORY*/
 
 .history {
     background: white;
@@ -447,9 +423,7 @@ tr:last-child td {
     margin-bottom: 15px;
 }
 
-/* =================================
-   FILTER
-================================= */
+/*FILTER*/
 
 .filter {
     display: flex;
@@ -463,9 +437,7 @@ tr:last-child td {
     margin: 0;
 }
 
-/* =================================
-   FOOTER
-================================= */
+/*FOOTER*/
 
 .footer {
     text-align: center;
@@ -481,9 +453,7 @@ tr:last-child td {
     display: inline;
 }
 
-/* =================================
-   MOBILE RESPONSIVENESS
-================================= */
+/*MOBILE RESPONSIVENESS*/
 
 @media (max-width: 600px) {
 
