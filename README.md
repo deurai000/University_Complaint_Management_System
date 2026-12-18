@@ -1,147 +1,72 @@
-# University Complaint Management System (UCMS)
+# University Complaint Management System
 
-## Overview
+UCMS gives students one place to submit campus complaints, track progress, and read staff responses. Administrators can review supporting documents, update cases, and follow the history of each decision.
 
-The University Complaint Management System (UCMS) is a web-based application that enables university students to submit and track complaints while administrators review, respond to and manage them.
+A team project for Software Engineering at Dong-Eui University, built with **PHP 8.1+**, **MySQL or MariaDB**, **Apache 2.4**, and **JavaScript**.
 
-Developed as an academic Software Engineering project for the Department of Intelligence Computing at Dong-Eui University, the system supports two user roles: Student and Administrator.
+[Student experience](#student-experience) · [Administrator workspace](#administrator-workspace) · [Local setup](#local-setup) · [Security and testing](#security-and-testing) · [Contributors](#contributors)
 
-UCMS aims to improve complaint management, communication, transparency and administrative accountability through a centralized platform.
+## Student experience
 
-## Features
+After signing in, students can see how many complaints are pending, in progress, or resolved. Opening a case shows the administrator’s reply and the status history.
 
-### Student
+![Student dashboard with four complaints and a breakdown by status](docs/screenshots/student-dashboard.png)
 
-- Account registration and authentication.
-- Complaint submission with optional attachments.
-- Complaint status tracking and response history.
-- Profile management and password changes.
-- Email-based password recovery.
+<details>
+<summary>View the complaint submission form</summary>
 
-### Administrator
+Students select a category, describe the issue, and optionally attach one PDF, PNG, or JPEG file up to 5 MiB. Each complaint belongs to the signed-in account.
 
-- Role-based administrator authentication.
-- Dashboard and complaint management.
-- Complaint filtering, status updates and responses.
-- Student account activation and deactivation.
-- Administrative activity logging.
+![Submission form with title, category, description and supporting document fields](docs/screenshots/student-submit_complaint.png)
 
-## Technology Stack
+</details>
 
-| Component | Technology |
-|---|---|
-| Frontend | HTML, CSS, JavaScript |
-| Backend | PHP 8.1+ |
-| Database | MySQL / MariaDB |
-| Database Access | PHP Data Objects (PDO) |
-| Web Server | Apache 2.4 |
-| Development Environment | XAMPP |
-| Email Library | PHPMailer 7.2.0 |
-| Dependency Management | Composer |
-| Version Control | Git and GitHub |
-| Testing | Python 3.9+ |
+## Administrator workspace
 
-## System Architecture
+The dashboard summarizes the queue and links directly to recent cases. Administrators can open a complaint, review its evidence, and record a response. Status changes appear in the student’s history and the administrative log.
 
-UCMS follows a client-server architecture with a lightweight layered design.
+![Administrator dashboard with six fictional complaints and links to review recent cases](docs/screenshots/admin-dashboard.png)
 
-| Layer / Component | Responsibility |
-|---|---|
-| Presentation Layer | HTML, CSS and JavaScript user interfaces |
-| Application Layer | PHP authentication, validation and complaint management |
-| Data Layer | MySQL/MariaDB database access through PDO |
-| File Storage | Protected complaint attachment storage |
-| External Service | SMTP email delivery through PHPMailer |
+<details>
+<summary>View the complaint queue and status filter</summary>
 
-The application uses procedural PHP with shared functions and reusable components to improve maintainability and reduce code duplication.
+Filter by **Pending**, **In Progress**, **Resolved**, or **Rejected** to find cases that need attention. Administrators can also deactivate student accounts to end protected access.
 
-## Project Structure
+![Complaint queue filtered by status with case titles, categories and review links](docs/screenshots/admin-view_complaint.png)
 
-| File / Directory | Description |
-|---|---|
-| `admin/` | Administrator operations |
-| `auth/` | Authentication and password recovery |
-| `assets/` | CSS and JavaScript resources |
-| `config/` | Database, email and application configuration |
-| `database/` | Database schema and administrator setup |
-| `includes/` | Shared functions, layouts and security |
-| `student/` | Student operations |
-| `uploads/` | Protected complaint attachments |
-| `tests/` | Automated regression tests |
-| `vendor/` | Composer dependencies |
-| `attachment.php` | Authorized attachment access |
-| `index.php` | Application landing page |
-| `composer.json` | Dependency configuration |
-| `composer.lock` | Locked dependency versions |
-| `.htaccess` | Apache configuration and access restrictions |
-| `.gitignore` | Files excluded from version control |
-| `README.md` | Project documentation |
+</details>
 
-## Installation and Configuration
+All four screenshots use fictional accounts, student numbers, and case records from a disposable database.
 
-### 1. Requirements
+## Local setup
 
-- XAMPP with PHP 8.1 or newer.
-- MySQL or MariaDB.
-- PDO MySQL, Fileinfo and OpenSSL extensions.
-- Apache mod_rewrite and .htaccess support.
-- Composer.
-- Git (optional, for cloning the repository).
-- Python 3.9+ for regression testing.
+Use XAMPP on Windows with Apache, MySQL or MariaDB, Composer, and PHP extensions PDO MySQL, Fileinfo, and OpenSSL. Enable Apache `mod_rewrite` and allow the project’s [access rules](.htaccess). Use a local development environment with sample data.
 
-### 2. Project Setup
-
-Open PowerShell and clone the repository into the XAMPP `htdocs` directory:
+### 1. Install the application
 
 ```powershell
-cd C:\xampp\htdocs
+Set-Location C:\xampp\htdocs
 git clone https://github.com/deurai000/University_Complaint_Management_System.git
-cd University_Complaint_Management_System
+Set-Location University_Complaint_Management_System
 composer install
 ```
 
-Alternatively, download the repository as a ZIP file and extract it into:
+Start Apache and MySQL in XAMPP. Import [the SQL schema](database/ucms_database.sql) in [local phpMyAdmin](http://localhost/phpmyadmin/). It creates `ucms_db` with five tables for users, complaints, status history, administrator logs, and password resets.
 
-`C:\xampp\htdocs\University_Complaint_Management_System`
+### 2. Configure the database and application
 
-If using the ZIP file, open a terminal in the extracted project directory and install the dependencies:
+[Database configuration](config/db.php) and [application settings](config/settings.php) read environment variables. Set them for both Apache and command-line PHP when overriding defaults.
 
-```powershell
-composer install
-```
+| Variables | Purpose |
+| --- | --- |
+| `UCMS_DB_HOST`, `UCMS_DB_NAME` | Default to `localhost` and `ucms_db`. |
+| `UCMS_DB_USER`, `UCMS_DB_PASSWORD` | The XAMPP defaults are `root` and an empty password. Use a dedicated account with limited privileges for any shared environment. |
+| `UCMS_BASE_URL`, `UCMS_APP_URL` | Set the application path and absolute URL for links, including password resets. |
+| `UCMS_UPLOAD_DIR` | Defaults to `uploads/complaints/`. Prefer a writable location outside the web root. |
 
-Start Apache and MySQL using the XAMPP Control Panel.
+### 3. Create an administrator
 
-### 3. Database Setup
-
-Open phpMyAdmin:
-
-http://localhost/phpmyadmin/
-
-Import the following SQL file:
-
-`database/ucms_database.sql`
-
-The SQL script creates the `ucms_db` database and its five required tables.
-
-Default database configuration:
-
-| Setting | Value |
-|---|---|
-| Host | localhost |
-| Database | ucms_db |
-| Username | root |
-| Password | Empty |
-
-Database connection settings are located in:
-
-`config/db.php`
-
-When using a different database name, update the SQL script and database configuration accordingly.
-
-The default database credentials are intended for local development only.
-
-### 4. Administrator Setup
+The [command-line setup script](database/seed_admin.php) creates an account or resets the password and reactivates an existing administrator with the same email. Use at least eight characters including an uppercase letter, a digit, and a symbol.
 
 Open PowerShell in the project directory and execute:
 
@@ -159,212 +84,45 @@ try {
 }
 ```
 
-The script creates an administrator account or updates the password of an existing administrator.
+### 4. Sign in and configure recovery
 
-For security, the script can only be executed from the command line.
+Open the [student portal](http://localhost/University_Complaint_Management_System/) to register a sample account. Use the [administrator login](http://localhost/University_Complaint_Management_System/auth/admin_login.php) in a separate browser profile to review submissions.
 
-**Administrator credentials:**
+For email recovery, copy [the SMTP template](config/mail.example.php) to `config/mail.local.php` and configure your mail provider, or use the environment variables in [config/mail.php](config/mail.php). Keep credentials and evidence out of Git. Use a test mailbox for delivery checks.
 
-- Email: `admin@ucms.local`
-- Password: The password selected during administrator setup.
+## Security and testing
 
-### 5. Email Configuration
+The application checks user roles, active-account status, and complaint ownership. [Attachment downloads](attachment.php) require the owning student or an active administrator. Other controls include password hashing, session ID regeneration on login, CSRF tokens, PDO prepared statements, output escaping, and expiring single-use reset tokens.
 
-Copy the example email configuration file:
-
-```powershell
-Copy-Item config/mail.example.php config/mail.local.php
-```
-
-Configure the SMTP credentials in `config/mail.local.php` to enable email-based password recovery.
-
-Do not commit private credentials or local email configuration files to GitHub.
-
-### 6. Run the Application
-
-**Application:**
-
-http://localhost/University_Complaint_Management_System/
-
-**Administrator login:**
-
-http://localhost/University_Complaint_Management_System/auth/admin_login.php
-
-## Database Design
-
-The system uses five relational database tables.
-
-| Table | Purpose |
-|---|---|
-| `users` | Student and administrator accounts |
-| `complaints` | Complaint records and administrator responses |
-| `complaint_status_history` | Complaint status history |
-| `admin_logs` | Administrative activity records |
-| `password_resets` | Password recovery tokens |
-
-The database supports user authentication, complaint ownership, status tracking, administrative accountability and password recovery.
-
-## Complaint Workflow
-
-1. A student registers and logs in.
-2. The student submits a complaint with an optional attachment.
-3. The complaint is assigned Pending status.
-4. An administrator reviews the complaint and provides a response.
-5. The administrator updates the complaint status.
-6. The student views the updated status and response history.
-
-### Supported Complaint Statuses
-
-- Pending
-- In Progress
-- Resolved
-- Rejected
-
-Administrators can select any supported status. The system does not enforce a fixed forward-only status transition sequence.
-
-## Attachment Management
-
-- Supported formats: PDF, PNG and JPEG.
-- Maximum file size: 5 MiB.
-- Uploaded files are renamed and stored in `uploads/complaints/`.
-- Generated filenames are stored in the database.
-- Attachments are accessible only to the owning active student or an active administrator.
-- Direct HTTP access to uploaded files is restricted.
-- Authorized attachment delivery is handled through `attachment.php`.
-
-## Security
-
-UCMS implements the following security mechanisms:
-
-- Password hashing and verification.
-- Session-based authentication.
-- Role-based access control.
-- Active-account validation.
-- Complaint ownership validation.
-- Cross-Site Request Forgery (CSRF) protection.
-- PDO prepared statements.
-- Server-side input validation.
-- HTML output escaping.
-- File upload validation.
-- Protected attachment access.
-- Single-use password recovery tokens with one-hour expiration.
-
-Private configuration credentials and uploaded complaint evidence must not be committed to the public repository.
-
-## Configuration Management
-
-Git and GitHub are used for source-code version control and change tracking.
-
-The recommended development workflow is:
-
-1. Identify the required change.
-2. Create a development branch.
-3. Implement and test the modification.
-4. Commit the changes with a descriptive message.
-5. Review and integrate the changes into the main branch.
-
-Composer manages external dependencies, while `composer.lock` maintains consistent dependency versions.
-
-Local SMTP configuration and uploaded complaint evidence are excluded from version control.
-
-## Testing
-
-The system includes an automated Python regression test suite covering application behavior and database operations.
-
-Run the tests from the project directory:
+Run the [HTTP regression suite](tests/regression.py) against a local database server with Python 3.9+ and a test account allowed to create and drop databases. The suite creates a randomly named database, temporary sessions, and separate uploads. It uses seeded reset tokens and sends no email.
 
 ```powershell
 python tests/regression.py --php C:/xampp/php/php.exe
+composer audit --locked
 ```
 
-Testing requires Python 3.9+, a running MySQL server and database creation and deletion permissions.
+**Verification:** 38 regression checks passed with PHP 8.2 and MariaDB. Coverage included role separation, CSRF rejection, attachment access, status history, account deactivation, reset-token reuse, and logout. A separate local Apache check confirmed that protected paths rejected direct requests while public CSS loaded.
 
-The regression suite uses a temporary database to avoid modifying existing application records.
+### Deployment limits
 
-### Test Coverage
+UCMS is an academic prototype for authenticated students and administrators. Anonymous reports and departmental accounts are outside its scope.
 
-- Authentication and authorization.
-- Complaint submission and validation.
-- Complaint ownership restrictions.
-- Administrator status updates.
-- Complaint status history.
-- Student account activation and deactivation.
-- Protected attachment access.
-- CSRF protection.
-- Password recovery token handling.
-- Database error handling.
+- Before collecting real complaints, configure HTTPS, secure session cookies, login and recovery rate limits, and restricted database privileges.
+- Verify upload isolation on the actual server. PHP’s built-in server does not enforce Apache access rules.
+- Review simultaneous case edits and make account changes and their audit records atomic.
+- Test live SMTP delivery and restore both the database and attachment directory from a protected backup. Load testing and user acceptance remain open.
 
-### Previously Reported Test Results
+## Contributors
 
-Date: December 4, 2026
+| Team member | Role | Contribution |
+| --- | --- | --- |
+| Saurav Upadhyaya | Product Owner / Analyst | Requirements and frontend development |
+| Sophiya Shree Rijal | Scrum Master / Developer | Project coordination and management |
+| Samir Rai | Lead Architect / Developer | Architecture, backend, and database |
+| Subash Karki | QA Lead / Developer | Testing and release engineering |
 
-| Verification | Result |
-|---|---|
-| Automated regression checks | 38/38 passed |
-| PHP syntax validation | Passed |
-| Apache access restrictions | Passed |
-| Git whitespace validation | Passed |
+**Dong-Eui University** · Department of Intelligence Computing · Software Engineering (502098) · Fall 2026
 
-These results represent previously reported verification. Regression tests should be rerun after source-code modifications.
+Instructor — Dr. Hamdi Abdurhman
 
-Live SMTP delivery, browser compatibility, user acceptance, performance and backup restoration require separate verification.
-
-## Known Limitations
-
-- The system is developed as an academic prototype.
-- Concurrent complaint status updates require improved transaction handling.
-- Student account activation and administrative logging require atomic transaction handling.
-- Live SMTP delivery requires separate verification.
-- Production performance, scalability and user acceptance have not been formally evaluated.
-
-## Backup and Maintenance
-
-To maintain the application:
-
-- Regularly back up the application database.
-- Back up the `uploads/complaints/` directory.
-- Keep database and SMTP credentials private.
-- Maintain and update external dependencies.
-- Rerun regression tests after modifications.
-- Verify backup restoration in a separate environment.
-
-Future improvements may include enhanced reporting, accessibility, notification services, monitoring and improved database transaction handling.
-
-## Project Team
-
-| Member | Student ID | Role | Responsibility |
-|---|---|---|---|
-| Saurav Upadhyaya | Private | Product Owner / Analyst | Requirements and frontend development |
-| Sophiya Shree Rijal | Private | ScrumMaster / Developer | Project coordination and management |
-| Samir Rai | Private | Lead Architect / Developer | Architecture, backend and database |
-| Subash Karki | Private | QA Lead / Developer | Testing and release engineering |
-
-## Academic Information
-
-| Item | Details |
-|---|---|
-| University | Dong-Eui University |
-| Department | Intelligence Computing |
-| Course | Software Engineering |
-| Course Code | 502098 |
-| Instructor | Dr. Hamdi Abdurhman |
-| Semester | Fall 2026 |
-| Project | University Complaint Management System |
-
-## Project Scope
-
-UCMS supports authenticated students and administrators within a centralized complaint management platform.
-
-Anonymous complaint submissions and separate department accounts are outside the current project scope.
-
-The application is intended for academic demonstration and software engineering practice rather than immediate production deployment.
-
-## Third-Party Dependencies
-
-- PHPMailer 7.2.0 — LGPL-2.1-only.
-
-Third-party license notices are available in the installed Composer dependencies.
-
-## Repository
-
-https://github.com/deurai000/University_Complaint_Management_System
+Email delivery uses [PHPMailer 7.5.0](vendor/phpmailer/phpmailer/) under its [LGPL 2.1 license](vendor/phpmailer/phpmailer/LICENSE).
